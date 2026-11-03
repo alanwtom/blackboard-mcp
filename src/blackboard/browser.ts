@@ -173,6 +173,10 @@ export async function launchBrowser(opts: { headless?: boolean } = {}): Promise<
       // "chromium" is the downloaded copy, run in the same full headless mode.
       channel: browser,
       headless,
+      // Playwright starts Chrome with its sandbox off unless told otherwise. This tool opens links
+      // professors post, so a bad page must stay walled off from the student's files and logins.
+      // Not on Linux: Ubuntu 24.04 blocks the sandbox for the downloaded Chromium, so it wouldn't start.
+      chromiumSandbox: process.platform !== 'linux',
       acceptDownloads: true,
       viewport: { width: 1440, height: 900 },
       timeout: 60_000,

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(gh release create*)",
+      "Bash(gh release upload*)",
+      "Bash(gh release edit*)"
+    ],
+    "deny": [
+      "Bash(gh release delete*)",
+      "Read(~/.blackboard-mcp/browser-state.json)",
+      "Read(~/.blackboard-mcp/*-profile/**)"
+    ]
+  }
+}

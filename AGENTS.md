@@ -1,31 +1,42 @@
-# AGENTS.md
+# blackboard-mcp — agent guide
 
-## Long tasks: when to keep going, when to stop
+The guide for every coding agent. `CLAUDE.md` only points here.
 
-These came from Anthropic's Opus 5.5 guidance (Sep 2026). They hold for any agent.
+A local MCP connector that lets Claude read a Syracuse student's own Blackboard: what's due,
+grades, announcements, and the files and links professors post. Students install it as a
+one-click Claude Desktop extension. The README's "Development" section covers the tools, links,
+configuration and platforms.
 
-- **Keep going when a step doesn't need me.** Put status notes in the same message as your next
-  action. Stop and ask only when you can't continue without me, or before anything destructive
-  or outward-facing: deleting data, force-pushing, deploying to production, sending anything
-  external, or changing anything outside this repository.
-- **Know what "done" is before you start.** If the request doesn't define it, write the finish
-  line down first (what works, what's gone, which checks pass) and work to it.
-- **Keep the task list in a file, not in the conversation.** For work longer than one sitting,
-  use the active goal in `.claude/goals/` if there is one, otherwise a `TASKS.md` checklist at
-  the repo root (don't commit it). Tick items off as you go; re-read it after the conversation
-  is summarized.
-- **Split big audits and migrations across subagents.** Give each independent area its own
-  subagent. When one reports back, check its evidence before you accept it.
-- **Review your own diff before calling it done.** List only problems you'd block the merge
-  for — where, why it's wrong, how to show it fails — and fix them.
-- **Mark anything you couldn't confirm**, and say where you looked.
-- **Lead the final message with what needs me.** Anything waiting on my input comes first (or
-  say plainly that nothing is), then the summary.
-- **Don't write "think hard" / "think carefully" into prompts, skills, goals or instructions.**
-  The model already thinks before it replies; those lines only slow it down.
+Alan's rules for every project (how to talk to him, commit format, long tasks) are in
+`~/.claude/CLAUDE.md`. Claude Code loads them automatically; other agents should read that file
+first.
 
-## Shipped build
+## Checks
 
+```bash
+npm run typecheck
+npm test             # fully mocked; also fails if dist/ is stale
+npm run build        # after any change under src/
+npm run bundle       # builds release/blackboard-mcp.mcpb for a release
+```
+
+`npm run setup` strips dev tools from `node_modules`; run `npm install` again before developing.
+
+## Rules
+
+- **Read-only, always.** It never submits, posts or changes anything in Blackboard. That's the
+  promise on the README and the install screen, and every tool is marked read-only.
+- **Admit gaps; don't engineer around them.** When a source can't be read (YouTube transcripts
+  are Alan's example, 2026-09-24), the tool says so in the same chat and tells the student what
+  to do instead. Report it through the shared `limitations` list, and add a permanent gap to the
+  server instructions and the README's "What it can't see". Don't propose browser extensions or
+  bot-detection workarounds; Alan declined that for YouTube. Students should never be misled by
+  a partial answer that looks complete.
 - **`dist/` is committed on purpose.** Students run it directly, and setup installs only runtime
-  packages (no compiler), which keeps their download small. After any change under `src/`, run
-  `npm run build` and commit `dist/` in the same commit. `npm test` fails if it is stale.
+  packages, which keeps their download small. Commit `dist/` in the same commit as the `src/`
+  change it comes from.
+- **Releases:** attach the bundle to a GitHub release under exactly the name
+  `blackboard-mcp.mcpb`, or the README's "latest" download link breaks for students.
+- Alan's own Blackboard sign-in lives in `~/.blackboard-mcp` (browser profile and
+  `browser-state.json`). Reading those files is blocked in `.claude/settings.json`; they hold his
+  login.
